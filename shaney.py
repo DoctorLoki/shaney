@@ -65,9 +65,10 @@ def main():
 	starters = []
 
 	for filename in sorted(os.listdir(data_dir)):
-		print("Reading " + data_dir + filename)
+		print("Reading " + data_dir + filename + "\n")
 		words = open(data_dir + filename, encoding="utf8").read().split()
 		starters.append(words[:2])
+		print("\n")
 		build(contexts, words, 2)
 
 	# Print words at random, starting at some initial context.
