@@ -30,6 +30,7 @@ def generate(f, starters, contexts):
 				break
 		word = choose(wordfreq)
 		f.write(" " + word)
+		f.write("\n")
 		context = context[1:] + [word]
 	f.write("\n")
 
