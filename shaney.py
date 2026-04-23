@@ -1,5 +1,5 @@
 #!/usr/bin/python 
-import os, sys, string, random
+import os, sys, string, random, argparse
 
 # Markov chain word generator.
 
@@ -20,10 +20,11 @@ def build(contexts, words, n):
 # Generate semi-random output.
 # Print a random starting point and continue from there.
 # 'starters' is a list of possible starter contexts.
-def generate(f, starters, contexts):
+def generate(f, starters, contexts, max_words):
 	context = random.choice(starters)
 	f.write(" ".join(context))
-	while True:
+	word_count = len(context)
+	while word_count < max_words:
 		key = tuple(context)
 		wordfreq = contexts.get(key, {})
 		if not wordfreq:
@@ -31,6 +32,7 @@ def generate(f, starters, contexts):
 		word = choose(wordfreq)
 		f.write(" " + word)
 		context = context[1:] + [word]
+		word_count += 1
 	f.write("\n")
 
 # Randomly choose one word from a {word->frequency}
@@ -53,29 +55,38 @@ def choose(wordfreq):
 # Generate a semi-random sequence of words that
 # mimic the probabilities of the input text.
 def main():
-	# Initialise.
-	data_dir = "data/"
-	n = 2
-	for arg in sys.argv[1:]:
-		if arg.isnumeric(): n = int(arg)
-		else: data_dir = arg
+	parser = argparse.ArgumentParser(description='Markov chain word generator.')
+	parser.add_argument('--data-dir', default='data/', help='Directory containing input text files')
+	parser.add_argument('--n', type=int, default=2, help='Number of words in each context window')
+	parser.add_argument('--words', type=int, default=100, help='Maximum number of words to generate')
+	parser.add_argument('--seed', type=int, help='Random seed for reproducible output')
+	parser.add_argument('--output', default='output.txt', help='Output file name')
+	args = parser.parse_args()
+
+	if args.seed is not None:
+		random.seed(args.seed)
 
 	# Build the frequency table by reading the input text(s).
 	contexts = {}
 	starters = []
 
-	for filename in sorted(os.listdir(data_dir)):
-		print("Reading " + data_dir + filename)
-		f = open(data_dir + filename, encoding="utf-8")
+	for filename in sorted(os.listdir(args.data_dir)):
+		print("Reading " + args.data_dir + filename)
+		f = open(args.data_dir + filename, encoding="utf-8")
 		words = f.read().split()
-		starters.append(words[:2])
-		build(contexts, words, 2)
+		if len(words) < args.n:
+			continue
+		starters.append(words[:args.n])
+		build(contexts, words, args.n)
+
+	if not starters:
+		print("No valid starters found. Need at least one file with enough words.")
+		return
 
 	# Print words at random, starting at some initial context.
-	out_file = "output.txt"
-	print("Writing " + out_file)
-	f = open(out_file, "w")
-	generate(f, starters, contexts)
+	print("Writing " + args.output)
+	f = open(args.output, "w", encoding='utf-8')
+	generate(f, starters, contexts, args.words)
 	f.close()
 
 if __name__ == '__main__':
