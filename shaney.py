@@ -66,7 +66,7 @@ def main():
 
 	for filename in sorted(os.listdir(data_dir)):
 		print("Reading " + data_dir + filename)
-		words = open(data_dir + filename).read().split()
+		words = open(data_dir + filename, encoding="utf8").read().split()
 		starters.append(words[:2])
 		build(contexts, words, 2)
 
